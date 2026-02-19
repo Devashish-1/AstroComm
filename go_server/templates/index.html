@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Telemetry Data Visualization</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <h1>Telemetry Data Visualization</h1>
+    <canvas id="batteryChart" width="400" height="200"></canvas>
+    <canvas id="radiationChart" width="400" height="200"></canvas>
+    <canvas id="signalStrengthChart" width="400" height="200"></canvas>
+
+    <script>
+        const ctxBattery = document.getElementById('batteryChart').getContext('2d');
+        const ctxRadiation = document.getElementById('radiationChart').getContext('2d');
+        const ctxSignalStrength = document.getElementById('signalStrengthChart').getContext('2d');
+
+        // Initialize charts
+        const batteryChart = new Chart(ctxBattery, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Battery Level (%)',
+                    data: [],
+                    borderColor: 'blue',
+                    fill: false
+                }]
+            }
+        });
+
+        const radiationChart = new Chart(ctxRadiation, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Radiation Level',
+                    data: [],
+                    borderColor: 'orange',
+                    fill: false
+                }]
+            }
+        });
+
+        const signalStrengthChart = new Chart(ctxSignalStrength, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Signal Strength',
+                    data: [],
+                    borderColor: 'green',
+                    fill: false
+                }]
+            }
+        });
+
+        // Function to fetch telemetry data
+        function fetchTelemetryData() {
+            fetch('/data')
+                .then(response => response.json())
+                .then(data => {
+                    // Update charts with new data
+                    batteryChart.data.labels = data.timestamps;
+                    batteryChart.data.datasets[0].data = data.battery_levels;
+                    batteryChart.update();
+
+                    radiationChart.data.labels = data.timestamps;
+                    radiationChart.data.datasets[0].data = data.radiation_levels;
+                    radiationChart.update();
+
+                    signalStrengthChart.data.labels = data.timestamps;
+                    signalStrengthChart.data.datasets[0].data = data.signal_strengths;
+                    signalStrengthChart.update();
+                })
+                .catch(error => console.error('Error fetching telemetry data:', error));
+        }
+
+        // Fetch data every 1.3 seconds
+        setInterval(fetchTelemetryData, 1300);
+    </script>
+</body>
+</html>
